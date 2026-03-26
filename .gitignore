@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+.next/
+out/
+.output/
+build/
+dist/
+coverage/
+**/.next/
+**/out/
+**/.output/
+**/build/
+**/dist/
+**/coverage/
+
+# Package manager files
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Environment and local config
+.env*.local
+.vercel/
+.idea/
+.history/
+.agent/
+.tanstack/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor files
+.DS_Store
+*.pem
+
+# TypeScript
+*.tsbuildinfo
+src/routeTree.gen.ts

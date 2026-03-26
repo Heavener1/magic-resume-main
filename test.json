@@ -1,0 +1,207 @@
+{
+    "title": "新建简历 b5ee48",
+    "basic": {
+      "name": "丁德佛",
+      "title": "后端工程师",
+      "employementStatus": "离职",
+      "email": "a1361750656@gmail.com",
+      "phone": "17320137960",
+      "location": "河南省郑州市",
+      "birthDate": "2004/05",
+      "fieldOrder": [
+        {
+          "id": "1",
+          "key": "name",
+          "label": "姓名",
+          "type": "text",
+          "visible": true
+        },
+        {
+          "id": "2",
+          "key": "title",
+          "label": "职位",
+          "type": "text",
+          "visible": true
+        },
+        {
+          "id": "3",
+          "key": "employementStatus",
+          "label": "状态",
+          "type": "text",
+          "visible": true
+        },
+        {
+          "id": "4",
+          "key": "birthDate",
+          "label": "生日",
+          "type": "date",
+          "visible": true
+        },
+        {
+          "id": "5",
+          "key": "email",
+          "label": "邮箱",
+          "type": "text",
+          "visible": true
+        },
+        {
+          "id": "6",
+          "key": "phone",
+          "label": "电话",
+          "type": "text",
+          "visible": true
+        },
+        {
+          "id": "7",
+          "key": "location",
+          "label": "所在地",
+          "type": "text",
+          "visible": true
+        }
+      ],
+      "icons": {
+        "email": "Mail",
+        "phone": "Phone",
+        "birthDate": "CalendarRange",
+        "employementStatus": "Briefcase",
+        "location": "MapPin"
+      },
+      "photoConfig": {
+        "width": 90,
+        "height": 120,
+        "aspectRatio": "1:1",
+        "borderRadius": "none",
+        "customBorderRadius": 0,
+        "visible": true
+      },
+      "customFields": [
+        {
+          "id": "personal",
+          "label": "个人网站",
+          "value": "https://zhangsan.dev",
+          "icon": "Globe"
+        }
+      ],
+      "photo": "/avatar.png",
+      "githubKey": "",
+      "githubUseName": "",
+      "githubContributionsVisible": false,
+      "layout": "left"
+    },
+    "education": [
+        {
+            "id": "1",
+            "school": "成都大学",
+            "major": "软件工程",
+            "degree": "本科",
+            "startDate": "2022-09",
+            "endDate": "2026-06",
+            "visible": true,
+            "gpa": "",
+            "description": "<ul class=\"custom-list\">\n        <li>主修课程：Python程序设计、Java程序设计、数据库原理、计算机网络、操作系统、数据结构、算法分析与设计</li>\n      </ul>"
+        }
+    ],
+    "skillContent": "<ul class=\"custom-list\">\n<li>\n<p><strong>后端架构与高并发系统设计：</strong></p>\n<ul class=\"custom-list\">\n<li>精通 Python 后端技术栈，包括 <strong>Django</strong>（ORM 高级调优与性能优化）、<strong>FastAPI</strong>（构建高性能异步接口）及 <strong>Flask</strong> 框架；熟悉 <strong>Java Spring</strong> 生态。</li>\n<li>具备微服务架构设计、服务拆分、服务治理及高可用、高并发系统的架构设计与工程实现能力。</li>\n</ul>\n</li>\n<li>\n<p><strong>AI 应用与智能系统集成：</strong></p>\n<ul class=\"custom-list\">\n<li>熟悉 <strong>Dify</strong> 等低代码 AI 应用开发平台，拥有 <strong>RAG（检索增强生成）</strong> 系统的端到端落地实践经验。</li>\n<li>擅长将大语言模型（<strong>LLM</strong>）能力与传统业务系统进行深度集成，设计并实施智能化解决方案以提升业务效能。</li>\n</ul>\n</li>\n<li>\n<p><strong>数据采集与搜索引擎技术：</strong></p>\n<ul class=\"custom-list\">\n<li>精通 <strong>Scrapy</strong> 框架，具备构建大规模分布式爬虫系统的经验，能有效应对复杂的 <strong>JS 逆向工程</strong> 及各类反爬策略。</li>\n<li>熟练掌握 <strong>Elasticsearch</strong> 集群的部署、运维、性能调优，并具备基于其开发高级检索与聚合分析功能的能力。</li>\n</ul>\n</li>\n<li>\n<p><strong>云原生、运维与基础设施：</strong></p>\n<ul class=\"custom-list\">\n<li>熟练掌握 <strong>Docker</strong> 容器化与 <strong>Kubernetes（K8s）</strong> 编排管理，拥有基于云原生架构的应用部署、服务发现与自动化运维经验。</li>\n<li>精通对象存储服务（如 <strong>MinIO</strong>、<strong>阿里云 OSS</strong>）的集成与应用；熟悉 <strong>Nginx</strong> 高级配置、负载均衡及反向代理策略。</li>\n<li>具备 <strong>Linux</strong> 系统下的深度故障诊断、性能瓶颈分析与系统调优能力。</li>\n</ul>\n</li>\n<li>\n<p><strong>数据存储与缓存中间件：</strong></p>\n<ul class=\"custom-list\">\n<li>精通 <strong>MySQL</strong>，擅长数据库 <strong>Schema 设计</strong>、复杂 <strong>SQL 优化</strong> 与深度性能调优（索引、查询计划、锁机制等）。</li>\n<li>熟练掌握 <strong>Redis</strong> 的各种数据结构、持久化策略及高可用方案，能基于其实现高性能缓存、分布式锁及会话管理。</li>\n<li>具备 <strong>Java/C++/JavaScript</strong> 等多语言协同开发与系统集成经验。</li>\n</ul>\n</li>\n</ul>\n",
+    "selfEvaluationContent": "",
+    "experience": [
+      {
+        "id": "1",
+        "company": "达观数据有限公司",
+        "position": "Python后端开发工程师",
+        "date": "2025/05 - 2026/03",
+        "visible": true,
+        "details": "<ul class=\"custom-list\"><li><p><strong>AI问答系统开发与维护：</strong> 基于 Flask 框架设计并实现核心业务逻辑，负责 API 接口架构设计、数据库性能优化与系统稳定性保障，确保服务高可用性。</p></li><li><p><strong>数据挖掘与知识库构建：</strong> 主导 AI 问答系统知识库的数据挖掘、清洗、结构化处理与持续更新，为模型提供高质量训练数据。</p></li><li><p><strong>容器化部署与运维：</strong> 编写 Dockerfile 实现项目容器化部署，并负责客户现场部署、技术文档编写与后期运维支持。</p></li></ul>"
+      }
+    ],
+    "draggingProjectId": null,
+    "projects": [
+        {
+          "id": "p1",
+          "name": "欧普照明 KMS (知识管理系统)",
+          "role": "后端开发工程师",
+          "date": "2025.12 - 2026.01",
+          "description": "<ul class=\"custom-list\">\n        <li>功能覆盖知识全流程的企业级管理平台。</li>\n        <li>对接客户需求，开发脚本实现 KMS 知识批量推送至晓多机器人知识库。</li>\n        <li>修改接口实现增删改查自动同步，并完成日志记录。</li>\n      </ul>",
+          "visible": true
+        },
+        {
+          "id": "p2",
+          "name": "旅游分享与交流平台",
+          "role": "后端开发工程师",
+          "date": "2026.01 - 2026.03",
+          "description": "<ul class=\"custom-list\">\n        <li>基于 Django+Vue 的社区平台，含基于内容的智能问答系统。</li>\n        <li>负责全栈后端开发（Django），实现帖子/评论/后台/智能问答模块。</li>\n        <li>采用分布式架构，完成前后端、大模型、ES、Dify 的容器化部署与 Git 管理。</li>\n      </ul>",
+          "visible": true
+        },
+        {
+          "id": "p3",
+          "name": "成飞民机 idps (文档智能审阅系统)",
+          "role": "后端开发工程师",
+          "date": "2025.07 - 2025.09",
+          "description": "<ul class=\"custom-list\">\n        <li>基于 Flask+React 的文档审阅系统，提供信息抽取与报告生成功能。</li>\n        <li>使用 Flask 开发后端，实现文档定制化抽取与报告生成。</li>\n        <li>参与客户内网部署。</li>\n      </ul>",
+          "visible": true
+        },
+        {
+          "id": "p4",
+          "name": "航道 AI 大模型基座系统",
+          "role": "后端开发工程师",
+          "date": "2025.06 - 2025.08",
+          "description": "<ul class=\"custom-list\">\n        <li>结合 OCR/NLP 技术的智慧航道 AI 系统。</li>\n        <li>使用 Dify 参与智能体开发，实现基于客户知识库生成周报的功能。</li>\n      </ul>",
+          "visible": true
+        }
+      ],
+    "menuSections": [
+      {
+        "id": "basic",
+        "title": "基本信息",
+        "icon": "👤",
+        "enabled": true,
+        "order": 0
+      },
+      {
+        "id": "skills",
+        "title": "专业技能",
+        "icon": "⚡",
+        "enabled": true,
+        "order": 1
+      },
+      {
+        "id": "experience",
+        "title": "工作经验",
+        "icon": "💼",
+        "enabled": true,
+        "order": 2
+      },
+      {
+        "id": "projects",
+        "title": "项目经历",
+        "icon": "🚀",
+        "enabled": true,
+        "order": 3
+      },
+      {
+        "id": "education",
+        "title": "教育经历",
+        "icon": "🎓",
+        "enabled": true,
+        "order": 4
+      }
+    ],
+    "certificates": [],
+    "customData": {},
+    "activeSection": "basic",
+    "globalSettings": {
+      "baseFontSize": 16,
+      "pagePadding": 32,
+      "paragraphSpacing": 12,
+      "lineHeight": 1.5,
+      "sectionSpacing": 16,
+      "headerSize": 18,
+      "subheaderSize": 16,
+      "useIconMode": true,
+      "themeColor": "#000000",
+      "centerSubtitle": true
+    },
+    "id": "b5ee4875-3f53-4a65-aabd-59c265b54b4e",
+    "createdAt": "2026-03-26T14:53:55.720Z",
+    "updatedAt": "2026-03-26T14:53:55.720Z",
+    "templateId": "classic"
+  }
