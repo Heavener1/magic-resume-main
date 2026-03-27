@@ -10,6 +10,10 @@ import { minimalistConfig } from "./minimalist/config";
 import { elegantConfig } from "./elegant/config";
 import { creativeConfig } from "./creative/config";
 import { editorialConfig } from "./editorial/config";
+import { executiveConfig } from "./executive/config";
+import { nordicConfig } from "./nordic/config";
+import { obsidianConfig } from "./obsidian/config";
+import { terracottaConfig } from "./terracotta/config";
 
 // Import components
 import ClassicTemplate from "./classic";
@@ -20,6 +24,10 @@ import MinimalistTemplate from "./minimalist";
 import ElegantTemplate from "./elegant";
 import CreativeTemplate from "./creative";
 import EditorialTemplate from "./editorial";
+import ExecutiveTemplate from "./executive";
+import NordicTemplate from "./nordic";
+import ObsidianTemplate from "./obsidian";
+import TerracottaTemplate from "./terracotta";
 
 export interface TemplateRegistryEntry {
   config: ResumeTemplate;
@@ -40,6 +48,10 @@ export const TEMPLATE_REGISTRY: TemplateRegistryEntry[] = [
   { config: elegantConfig, Component: ElegantTemplate },
   { config: creativeConfig, Component: CreativeTemplate },
   { config: editorialConfig, Component: EditorialTemplate },
+  { config: executiveConfig, Component: ExecutiveTemplate },
+  { config: nordicConfig, Component: NordicTemplate },
+  { config: obsidianConfig, Component: ObsidianTemplate },
+  { config: terracottaConfig, Component: TerracottaTemplate },
 ];
 
 /** All template configs — drop-in replacement for the old DEFAULT_TEMPLATES */

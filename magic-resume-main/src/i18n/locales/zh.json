@@ -267,6 +267,22 @@
       "editorial": {
         "name": "画报风模板",
         "description": "大号精美衬线体与窄体无衬线的完美结合，极具奢华感"
+      },
+      "executive": {
+        "name": "行政商务",
+        "description": "沉稳留白与深墨蓝点缀，适合管理岗、咨询和商务方向"
+      },
+      "nordic": {
+        "name": "北欧极简",
+        "description": "冷静灰蓝配色和克制排版，适合产品、设计与通用白领岗位"
+      },
+      "obsidian": {
+        "name": "曜石对比",
+        "description": "深色强调侧栏与强对比标题，适合技术、运营和个人品牌表达"
+      },
+      "terracotta": {
+        "name": "陶土人文",
+        "description": "暖陶土点缀与柔和纸张底色，适合教育、内容、品牌和文职岗位"
       }
     }
   },

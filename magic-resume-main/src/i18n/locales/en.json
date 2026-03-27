@@ -266,6 +266,22 @@
       "editorial": {
         "name": "Editorial",
         "description": "Luxurious blend of bold serif and refined sans-serif typography"
+      },
+      "executive": {
+        "name": "Executive",
+        "description": "Balanced spacing and deep navy accents for management, consulting, and business roles"
+      },
+      "nordic": {
+        "name": "Nordic Minimal",
+        "description": "Cool restrained tones with airy layout for product, design, and modern office roles"
+      },
+      "obsidian": {
+        "name": "Obsidian Contrast",
+        "description": "High-contrast two-column style with a confident sidebar presence for tech and operations"
+      },
+      "terracotta": {
+        "name": "Terracotta",
+        "description": "Warm editorial-inspired palette suited to education, branding, and content-focused resumes"
       }
     }
   },
