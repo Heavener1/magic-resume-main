@@ -17,6 +17,7 @@ import {
 import {
   Bold,
   Italic,
+  MessageSquareText,
   Underline as UnderlineIcon,
   AlignLeft,
   AlignCenter,
@@ -47,6 +48,7 @@ interface RichTextEditorProps {
   onChange: (content: string) => void;
   placeholder?: string;
   onPolish?: () => void;
+  onComment?: () => void;
 }
 
 interface ColorOption {
@@ -404,6 +406,7 @@ const RichTextEditor = ({
   content = "",
   onChange,
   onPolish,
+  onComment,
 }: RichTextEditorProps) => {
   const t = useTranslations("richEditor");
   const editor = useEditor({
@@ -607,6 +610,22 @@ const RichTextEditor = ({
             >
               <Wand2 className="h-3 w-3 group-hover:rotate-12 transition-transform" />
               {t("aiPolish")}
+            </Button>
+          )}
+          {onComment && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onComment();
+              }}
+              className="h-8 px-3 text-xs gap-1.5 border-primary/20 hover:border-primary/40 text-primary hover:bg-primary/5 transition-all duration-300 group"
+            >
+              <MessageSquareText className="h-3 w-3 group-hover:scale-110 transition-transform" />
+              {t("aiComment")}
             </Button>
           )}
         </div>

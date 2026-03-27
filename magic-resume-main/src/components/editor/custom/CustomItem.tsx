@@ -15,9 +15,11 @@ import { CustomItem as CustomItemType } from "@/types/resume";
 import ThemeModal from "@/components/shared/ThemeModal";
 const CustomItemEditor = ({
   item,
+  sectionId,
   onSave,
 }: {
   item: CustomItemType;
+  sectionId: string;
   onSave: (item: CustomItemType) => void;
 }) => {
   const handleChange = (field: keyof CustomItemType, value: string) => {
@@ -55,6 +57,7 @@ const CustomItemEditor = ({
           value={item.description}
           onChange={(value) => handleChange("description", value)}
           type="editor"
+          aiSectionId={sectionId}
           placeholder="请输入详细描述..."
         />
       </div>
@@ -224,6 +227,7 @@ const CustomItem = ({
                 />
                 <CustomItemEditor
                   item={item}
+                  sectionId={sectionId}
                   onSave={(updatedItem) => {
                     updateCustomItem(sectionId, item.id, updatedItem);
                   }}

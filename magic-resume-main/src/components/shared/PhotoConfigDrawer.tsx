@@ -1,29 +1,31 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Upload, X } from "lucide-react";
+import { Loader2, Sparkles, Upload, Wand2, X } from "lucide-react";
 import { useTranslations } from "@/i18n/compat/client";
 import { toast } from "sonner";
 import { compressImage, estimateBase64Size } from "@/utils/imageUtils";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerFooter,
-  DrawerClose,
-  DrawerDescription,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  PhotoConfig,
   DEFAULT_CONFIG,
-  getRatioMultiplier,
   getBorderRadiusValue,
+  getRatioMultiplier,
+  PhotoConfig,
 } from "@/types/resume";
 import { Textarea } from "@/components/ui/textarea";
 import { useResumeStore } from "@/store/useResumeStore";
+import { useAIConfigStore } from "@/store/useAIConfigStore";
 import { cn } from "@/lib/utils";
+import { Slider } from "@/components/ui/slider";
 
 const DEFAULT_AVATAR = "/avatar.png";
 
@@ -43,30 +45,50 @@ const PhotoConfigDrawer: React.FC<Props> = ({
   config: initialConfig,
   onPhotoChange,
   onConfigChange,
-  ...props
 }) => {
   const t = useTranslations("photoConfig");
   const { updateBasicInfo } = useResumeStore();
+  const { qwenApiKey } = useAIConfigStore();
   const inputRef = useRef<HTMLInputElement>(null);
+  const drawerContentRef = useRef<HTMLDivElement>(null);
+
   const [previewUrl, setPreviewUrl] = useState<string | undefined>(photo);
   const [isDragging, setIsDragging] = useState(false);
   const [imageUrl, setImageUrl] = useState(photo || "");
-  const drawerContentRef = useRef<HTMLInputElement>(null);
-  const [config, setConfig] = useState<PhotoConfig>(
-    initialConfig || DEFAULT_CONFIG
-  );
+  const [config, setConfig] = useState<PhotoConfig>(initialConfig || DEFAULT_CONFIG);
   const [isMobile, setIsMobile] = useState(false);
+  const [beautyLevel, setBeautyLevel] = useState(35);
+  const [customPrompt, setCustomPrompt] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const locale = useMemo(() => {
+    if (typeof document === "undefined") return "zh";
+    return (
+      document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("NEXT_LOCALE="))
+        ?.split("=")[1] || "zh"
+    );
+  }, []);
+
+  const quickPromptItems = useMemo(
+    () => [
+      t("ai.quickPrompts.whiteBackground"),
+      t("ai.quickPrompts.tidyHair"),
+      t("ai.quickPrompts.keepBlackFrameGlasses"),
+      t("ai.quickPrompts.naturalSmile"),
+    ],
+    [t]
+  );
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768);
     };
 
+    handleResize();
     window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
@@ -74,21 +96,26 @@ const PhotoConfigDrawer: React.FC<Props> = ({
       setConfig(initialConfig || DEFAULT_CONFIG);
       setPreviewUrl(photo === "" ? "" : photo || DEFAULT_AVATAR);
       setImageUrl(photo === DEFAULT_AVATAR ? "" : photo || "");
+      setBeautyLevel(35);
+      setCustomPrompt("");
     }
 
-    const handleClick = (e: MouseEvent) => {
-      if (!drawerContentRef.current?.contains(e.target as Node)) {
+    const handleClick = (event: MouseEvent) => {
+      if (!drawerContentRef.current?.contains(event.target as Node)) {
         onClose();
       }
     };
+
     document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [isOpen, initialConfig, onClose, photo]);
 
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-    };
-  }, [isOpen, initialConfig, photo]);
-
-
+  const persistPhoto = (value: string) => {
+    setPreviewUrl(value);
+    setImageUrl(value);
+    updateBasicInfo({ photo: value });
+    onPhotoChange(value, config);
+  };
 
   const handleFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -98,40 +125,26 @@ const PhotoConfigDrawer: React.FC<Props> = ({
 
     try {
       let imageData: string;
+
       if (file.size > 2 * 1024 * 1024) {
-        try {
-          imageData = await compressImage(file, 800, 800, 0.7);
+        imageData = await compressImage(file, 800, 800, 0.7);
 
-          let compressedSize = estimateBase64Size(imageData);
-          if (compressedSize > 2 * 1024 * 1024) {
-            imageData = await compressImage(file, 600, 600, 0.5);
-            compressedSize = estimateBase64Size(imageData);
+        let compressedSize = estimateBase64Size(imageData);
+        if (compressedSize > 2 * 1024 * 1024) {
+          imageData = await compressImage(file, 600, 600, 0.5);
+          compressedSize = estimateBase64Size(imageData);
+        }
 
-            if (compressedSize > 2 * 1024 * 1024) {
-              imageData = await compressImage(file, 400, 400, 0.4);
-            }
-          }
-
-          console.log(
-            `原始图片大小: ${(file.size / 1024).toFixed(2)}KB, 压缩后大小: ${(
-              estimateBase64Size(imageData) / 1024
-            ).toFixed(2)}KB`
-          );
-        } catch (error) {
-          toast.error(t("upload.sizeLimit"));
-          return;
+        if (compressedSize > 2 * 1024 * 1024) {
+          imageData = await compressImage(file, 400, 400, 0.4);
         }
       } else {
-        // 如果图片小于2MB，但仍然进行轻度压缩以优化性能
         imageData = await compressImage(file, 1200, 1200, 0.8);
       }
 
-      setPreviewUrl(imageData);
-      setImageUrl(imageData);
-      updateBasicInfo({
-        photo: imageData,
-      });
+      persistPhoto(imageData);
     } catch (error) {
+      console.error("Upload image failed:", error);
       toast.error(t("upload.error"));
     }
   };
@@ -139,13 +152,14 @@ const PhotoConfigDrawer: React.FC<Props> = ({
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      handleFile(file);
+      void handleFile(file);
     }
   };
 
-  const handleUrlChange = async (e: string) => {
-    const url = e.trim();
+  const handleUrlChange = async (value: string) => {
+    const url = value.trim();
     setImageUrl(url);
+
     if (!url) {
       handleRemovePhoto();
       return;
@@ -153,42 +167,15 @@ const PhotoConfigDrawer: React.FC<Props> = ({
 
     try {
       const proxyUrl = `/api/proxy/image?url=${encodeURIComponent(url)}`;
-
       const img = new Image();
       img.crossOrigin = "anonymous";
 
-      // 检查图片大小
-      const checkImageSize = () => {
-        return new Promise<void>((resolve, reject) => {
-          fetch(proxyUrl, { method: "HEAD" })
-            .then((response) => {
-              const contentLength = response.headers.get("content-length");
-              if (contentLength) {
-                const size = parseInt(contentLength, 10);
-                if (size > 2 * 1024 * 1024) {
-                  reject(new Error(t("upload.sizeLimit")));
-                }
-              }
-              resolve();
-            })
-            .catch(() => {
-              // 如果无法获取大小，则继续尝试加载图片
-              resolve();
-            });
-        });
-      };
-
-      // 先检查图片大小
-      await checkImageSize();
-
-      await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          reject(new Error(t("upload.timeout")));
-        }, 10000);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(t("upload.timeout"))), 10000);
 
         img.onload = () => {
           clearTimeout(timer);
-          resolve(undefined);
+          resolve();
         };
         img.onerror = () => {
           clearTimeout(timer);
@@ -198,39 +185,89 @@ const PhotoConfigDrawer: React.FC<Props> = ({
       });
 
       setPreviewUrl(proxyUrl);
-      updateBasicInfo({
-        photo: url,
-      });
+      updateBasicInfo({ photo: url });
       onPhotoChange(url, config);
     } catch (error) {
-      toast.error(
-        t("upload.invalidUrl", {
-          defaultMessage: "图片链接无效或无法访问，请尝试使用其他图片链接",
-        })
-      );
+      console.error("Load remote image failed:", error);
+      toast.error(t("upload.invalidUrl"));
       handleRemovePhoto();
     }
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleGenerateHeadshot = async () => {
+    if (!imageUrl && !previewUrl) {
+      toast.error(t("ai.error.noSource"));
+      return;
+    }
+
+    if (!qwenApiKey) {
+      toast.error(t("ai.error.configRequired"));
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const response = await fetch("/api/generate-headshot", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          apiKey: qwenApiKey,
+          image: imageUrl || previewUrl,
+          beautyLevel,
+          locale,
+          customPrompt: customPrompt.trim() || undefined,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || "Generate headshot failed");
+      }
+
+      persistPhoto(data.image);
+      toast.success(t("ai.success"));
+    } catch (error) {
+      console.error("Generate headshot failed:", error);
+      toast.error(
+        error instanceof Error ? error.message : t("ai.error.failed")
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleAppendPrompt = (promptText: string) => {
+    setCustomPrompt((prev) => {
+      const next = prev.trim();
+      if (!next) return promptText;
+      if (next.includes(promptText)) return next;
+
+      const separator = locale === "en" ? ", " : "，";
+      return `${next}${separator}${promptText}`;
+    });
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     setIsDragging(true);
   };
 
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     setIsDragging(false);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     setIsDragging(false);
-    const file = e.dataTransfer.files[0];
+    const file = event.dataTransfer.files[0];
     if (file) {
-      handleFile(file);
+      void handleFile(file);
     }
   };
 
@@ -241,79 +278,69 @@ const PhotoConfigDrawer: React.FC<Props> = ({
       inputRef.current.value = "";
     }
 
-    updateBasicInfo({
-      photo: "",
-    });
-
+    updateBasicInfo({ photo: "" });
     onPhotoChange("", config);
-
-    setTimeout(() => {
-      setPreviewUrl("");
-    }, 0);
   };
 
   const handleConfigChange = (updates: Partial<PhotoConfig>) => {
-    const newConfig = { ...config, ...updates };
+    const nextConfig = { ...config, ...updates };
 
-    if (config.aspectRatio !== "custom") {
-      if ("width" in updates) {
-        const ratio = getRatioMultiplier(config.aspectRatio);
-        newConfig.height =
-          Math.round(updates.width! * ratio) > 200
-            ? 200
-            : Math.round(updates.width! * ratio);
+    if (nextConfig.aspectRatio !== "custom") {
+      if (typeof updates.width === "number") {
+        const ratio = getRatioMultiplier(nextConfig.aspectRatio);
+        nextConfig.height = Math.min(200, Math.round(updates.width * ratio));
       }
-      if ("height" in updates) {
-        const ratio = 1 / getRatioMultiplier(config.aspectRatio);
-        newConfig.width =
-          Math.round(updates.height! * ratio) > 200
-            ? 200
-            : Math.round(updates.height! * ratio);
+
+      if (typeof updates.height === "number") {
+        const ratio = 1 / getRatioMultiplier(nextConfig.aspectRatio);
+        nextConfig.width = Math.min(200, Math.round(updates.height * ratio));
       }
     }
 
-    setConfig(newConfig);
-    onConfigChange(newConfig);
+    setConfig(nextConfig);
+    onConfigChange(nextConfig);
   };
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    event: React.ChangeEvent<HTMLInputElement>,
     key: "width" | "height" | "customBorderRadius"
   ) => {
-    const value = Number(e.target.value) > 200 ? 200 : e.target.value;
-
+    const value = event.target.value;
     if (value === "") {
-      setConfig((prev) => ({ ...prev, [key]: "" }));
+      setConfig((prev) => ({ ...prev, [key]: 0 }));
       return;
     }
 
-    const numValue = Number(value);
-    if (!isNaN(numValue)) {
-      setConfig((prev) => ({ ...prev, [key]: numValue }));
+    const numericValue = Math.min(200, Number(value));
+    if (!Number.isNaN(numericValue)) {
+      setConfig((prev) => ({ ...prev, [key]: numericValue }));
     }
   };
 
   const handleInputBlur = (
-    e: React.FocusEvent<HTMLInputElement>,
+    event: React.FocusEvent<HTMLInputElement>,
     key: "width" | "height" | "customBorderRadius"
   ) => {
-    const value = e.target.value;
-    const numValue = value === "" ? 0 : Number(value);
+    const numericValue = Number(event.target.value || 0);
 
     if (key === "customBorderRadius") {
       const maxRadius = Math.min(config.width, config.height) / 2;
-      const validValue = Math.max(0, Math.min(numValue, maxRadius));
-      handleConfigChange({ customBorderRadius: validValue });
-    } else {
-      const validValue = Math.max(24, Math.min(numValue, 200));
-      handleConfigChange({ [key]: validValue });
+      handleConfigChange({
+        customBorderRadius: Math.max(0, Math.min(numericValue, maxRadius)),
+      });
+      return;
     }
+
+    handleConfigChange({
+      [key]: Math.max(24, Math.min(numericValue || 24, 200)),
+    });
   };
 
   const handleSave = () => {
     onPhotoChange(previewUrl, config);
     onClose();
   };
+
   return (
     <Drawer
       direction={isMobile ? "bottom" : "left"}
@@ -326,14 +353,15 @@ const PhotoConfigDrawer: React.FC<Props> = ({
         ref={drawerContentRef}
         className={cn(
           "dark:bg-neutral-900 dark:text-white bg-white",
-          "md:fixed md:border-none md:flex md:bottom-0 md:left-0 md:right-0 md:h-[93%] md:max-w-[360px] md:mx-[-1px] md:z-10 md:outline-none shadow shadow-blue-500/40"
+          "md:fixed md:border-none md:flex md:bottom-0 md:left-0 md:right-0 md:h-[93%] md:max-w-[380px] md:mx-[-1px] md:z-10 md:outline-none shadow shadow-blue-500/40"
         )}
       >
         <div className="mx-auto w-full max-w-md overflow-y-auto">
           <DrawerHeader>
             <DrawerTitle className="text-center">{t("title")}</DrawerTitle>
-            <DrawerDescription></DrawerDescription>
+            <DrawerDescription>{t("description")}</DrawerDescription>
           </DrawerHeader>
+
           <div
             className={cn(
               "relative overflow-hidden border-2 transition-all mx-auto",
@@ -350,7 +378,7 @@ const PhotoConfigDrawer: React.FC<Props> = ({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
           >
-            {previewUrl && previewUrl !== "" ? (
+            {previewUrl ? (
               <div className="relative h-full group">
                 <img
                   src={previewUrl}
@@ -359,7 +387,7 @@ const PhotoConfigDrawer: React.FC<Props> = ({
                 />
                 <div
                   className={cn(
-                    "absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 opacity-0 transition-opacity",
+                    "absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity",
                     "group-hover:opacity-100"
                   )}
                 >
@@ -377,12 +405,7 @@ const PhotoConfigDrawer: React.FC<Props> = ({
                 variant="ghost"
                 className="w-full h-full flex flex-col items-center justify-center p-0"
               >
-                <Upload
-                  className={cn(
-                    "w-6 h-6 mb-2",
-                    "dark:text-neutral-400 text-neutral-500"
-                  )}
-                />
+                <Upload className="w-6 h-6 mb-2 text-neutral-500 dark:text-neutral-400" />
               </Button>
             )}
             <motion.input
@@ -393,24 +416,96 @@ const PhotoConfigDrawer: React.FC<Props> = ({
               className="hidden"
             />
           </div>
-          <div className="p-6 space-y-6">
+
+          <div className="p-6 space-y-2">
             <span className="text-sm">{t("upload.dragHint")}</span>
-            <span className="ml-2 text-xs text-neutral-500 mt-1">
-              ({t("upload.sizeLimit")})
-            </span>
+            <span className="ml-2 text-xs text-neutral-500">({t("upload.sizeLimit")})</span>
+            <div className="text-xs text-neutral-500">{t("upload.selfieHint")}</div>
           </div>
-          <div className="p-6 space-y-6">
+
+          <div className="px-6 pb-6 space-y-6">
             <div className="space-y-3">
               <h3 className="text-sm font-medium">{t("upload.title")}</h3>
               <Textarea
                 value={imageUrl}
-                onChange={(e) => handleUrlChange(e.target.value)}
+                onChange={(e) => void handleUrlChange(e.target.value)}
                 placeholder={t("upload.urlPlaceholder")}
-                className={cn(
-                  "h-9",
-                  "dark:bg-neutral-800 dark:border-neutral-700"
-                )}
+                className="min-h-[72px] dark:bg-neutral-800 dark:border-neutral-700"
               />
+            </div>
+
+            <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] dark:bg-primary/[0.08] p-4 space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="h-9 w-9 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
+                  <Wand2 className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold">{t("ai.title")}</div>
+                  <div className="text-xs text-neutral-600 dark:text-neutral-400">
+                    {t("ai.description")}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span>{t("ai.beautyLabel")}</span>
+                  <span className="text-neutral-500">{beautyLevel}%</span>
+                </div>
+                <Slider
+                  value={[beautyLevel]}
+                  min={0}
+                  max={100}
+                  step={1}
+                  onValueChange={(value) => setBeautyLevel(value[0] ?? 35)}
+                />
+                <div className="flex justify-between text-xs text-neutral-500">
+                  <span>{t("ai.natural")}</span>
+                  <span>{t("ai.glamorous")}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-sm">{t("ai.customPromptLabel")}</div>
+                <Textarea
+                  value={customPrompt}
+                  onChange={(e) => setCustomPrompt(e.target.value)}
+                  placeholder={t("ai.customPromptPlaceholder")}
+                  className="min-h-[88px] dark:bg-neutral-800 dark:border-neutral-700"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {quickPromptItems.map((item) => (
+                    <Button
+                      key={item}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-8 rounded-full border-primary/30 bg-white/70 px-3 text-xs hover:bg-primary/10 dark:bg-neutral-900/60"
+                      onClick={() => handleAppendPrompt(item)}
+                    >
+                      {item}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <Button
+                onClick={() => void handleGenerateHeadshot()}
+                disabled={isGenerating}
+                className="w-full"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t("ai.generating")}
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4" />
+                    {t("ai.generate")}
+                  </>
+                )}
+              </Button>
             </div>
 
             <div className="space-y-4">
@@ -422,20 +517,12 @@ const PhotoConfigDrawer: React.FC<Props> = ({
                       value={config.width}
                       onChange={(e) => handleInputChange(e, "width")}
                       onBlur={(e) => handleInputBlur(e, "width")}
-                      className={cn(
-                        "h-9 pr-7",
-                        "dark:bg-neutral-800 dark:border-neutral-700"
-                      )}
+                      className="h-9 pr-7 dark:bg-neutral-800 dark:border-neutral-700"
                       min={24}
                       max={200}
                       placeholder={t("config.widthPlaceholder")}
                     />
-                    <div
-                      className={cn(
-                        "absolute right-3 top-1/2 -translate-y-1/2 text-sm",
-                        "dark:text-neutral-400 text-neutral-500"
-                      )}
-                    >
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-neutral-500 dark:text-neutral-400">
                       W
                     </div>
                   </div>
@@ -444,20 +531,12 @@ const PhotoConfigDrawer: React.FC<Props> = ({
                       value={config.height}
                       onChange={(e) => handleInputChange(e, "height")}
                       onBlur={(e) => handleInputBlur(e, "height")}
-                      className={cn(
-                        "h-9 pr-7",
-                        "dark:bg-neutral-800 dark:border-neutral-700"
-                      )}
+                      className="h-9 pr-7 dark:bg-neutral-800 dark:border-neutral-700"
                       min={24}
                       max={200}
                       placeholder={t("config.heightPlaceholder")}
                     />
-                    <div
-                      className={cn(
-                        "absolute right-3 top-1/2 -translate-y-1/2 text-sm",
-                        "dark:text-neutral-400 text-neutral-500"
-                      )}
-                    >
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-neutral-500 dark:text-neutral-400">
                       H
                     </div>
                   </div>
@@ -465,78 +544,62 @@ const PhotoConfigDrawer: React.FC<Props> = ({
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-sm font-medium">
-                  {t("config.aspectRatio")}
-                </h3>
+                <h3 className="text-sm font-medium">{t("config.aspectRatio")}</h3>
                 <div className="flex flex-wrap gap-2">
-                  {(["1:1", "4:3", "3:4", "16:9", "custom"] as const).map(
-                    (ratio) => (
-                      <Button
-                        key={ratio}
-                        size="sm"
-                        variant={
-                          config.aspectRatio === ratio ? "default" : "outline"
+                  {(["1:1", "4:3", "3:4", "16:9", "custom"] as const).map((ratio) => (
+                    <Button
+                      key={ratio}
+                      size="sm"
+                      variant={config.aspectRatio === ratio ? "default" : "outline"}
+                      onClick={() => {
+                        if (ratio === "custom") {
+                          handleConfigChange({ aspectRatio: ratio });
+                          return;
                         }
-                        onClick={() => {
-                          if (ratio !== "custom") {
-                            const height = Math.round(
-                              config.width * getRatioMultiplier(ratio)
-                            );
-                            handleConfigChange({ aspectRatio: ratio, height });
-                          } else {
-                            handleConfigChange({ aspectRatio: ratio });
-                          }
-                        }}
-                      >
-                        {ratio === "custom" ? t("config.ratios.custom") : ratio}
-                      </Button>
-                    )
-                  )}
+
+                        const height = Math.round(config.width * getRatioMultiplier(ratio));
+                        handleConfigChange({ aspectRatio: ratio, height });
+                      }}
+                    >
+                      {ratio === "custom" ? t("config.ratios.custom") : ratio}
+                    </Button>
+                  ))}
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-sm font-medium">
-                  {t("config.border-radius")}
-                </h3>
+                <h3 className="text-sm font-medium">{t("config.border-radius")}</h3>
                 <div className="flex flex-wrap gap-2">
-                  {(["none", "medium", "full", "custom"] as const).map(
-                    (radius) => (
-                      <Button
-                        key={radius}
-                        size="sm"
-                        variant={
-                          config.borderRadius === radius ? "default" : "outline"
-                        }
-                        onClick={() =>
-                          handleConfigChange({ borderRadius: radius })
-                        }
-                      >
-                        {radius === "none"
-                          ? t("config.borderRadius.none")
-                          : radius === "medium"
-                          ? t("config.borderRadius.medium")
-                          : radius === "full"
-                          ? t("config.borderRadius.full")
-                          : t("config.borderRadius.custom")}
-                      </Button>
-                    )
-                  )}
-                  {config.borderRadius === "custom" && (
-                    <Input
-                      type="number"
-                      value={config.customBorderRadius}
-                      onChange={(e) =>
-                        handleInputChange(e, "customBorderRadius")
-                      }
-                      onBlur={(e) => handleInputBlur(e, "customBorderRadius")}
-                      className={cn("h-9 mt-2", "dark:bg-neutral-800")}
-                      min={0}
-                      max={Math.min(config.width, config.height) / 2}
-                      placeholder={t("config.borderRadius.customPlaceholder")}
-                    />
-                  )}
+                  {(["none", "medium", "full", "custom"] as const).map((radius) => (
+                    <Button
+                      key={radius}
+                      size="sm"
+                      variant={config.borderRadius === radius ? "default" : "outline"}
+                      onClick={() => handleConfigChange({ borderRadius: radius })}
+                    >
+                      {radius === "none"
+                        ? t("config.borderRadius.none")
+                        : radius === "medium"
+                        ? t("config.borderRadius.medium")
+                        : radius === "full"
+                        ? t("config.borderRadius.full")
+                        : t("config.borderRadius.custom")}
+                    </Button>
+                  ))}
                 </div>
+
+                {config.borderRadius === "custom" && (
+                  <Input
+                    type="number"
+                    value={config.customBorderRadius}
+                    onChange={(e) => handleInputChange(e, "customBorderRadius")}
+                    onBlur={(e) => handleInputBlur(e, "customBorderRadius")}
+                    className="h-9 dark:bg-neutral-800 dark:border-neutral-700"
+                    min={0}
+                    max={Math.min(config.width, config.height) / 2}
+                    placeholder={t("config.borderRadius.customPlaceholder")}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -544,11 +607,7 @@ const PhotoConfigDrawer: React.FC<Props> = ({
           <DrawerFooter>
             <div className="flex gap-2">
               <DrawerClose asChild>
-                <Button
-                  className="w-full"
-                  onClick={handleSave}
-                  variant="destructive"
-                >
+                <Button className="w-full" onClick={handleSave} variant="destructive">
                   {t("actions.close")}
                 </Button>
               </DrawerClose>

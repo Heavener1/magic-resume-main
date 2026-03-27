@@ -52,9 +52,13 @@ export const ResumeWorkbench = () => {
     const [hasConfiguredFolder, setHasConfiguredFolder] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+    const [isTextImportDialogOpen, setIsTextImportDialogOpen] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
+    const [textImportValue, setTextImportValue] = useState("");
+    const [autoPolishText, setAutoPolishText] = useState(true);
     const jsonFileInputRef = useRef<HTMLInputElement>(null);
     const pdfFileInputRef = useRef<HTMLInputElement>(null);
+    const wordFileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const syncResumesFromFiles = async () => {
@@ -158,6 +162,76 @@ export const ResumeWorkbench = () => {
         router.push(`/app/workbench/${resumeId}`);
     };
 
+    const ensureQwenConfig = () => {
+        if (qwenApiKey && qwenModelId) {
+            return true;
+        }
+
+        toast.error(t("dashboard.resumes.importDialog.qwenConfigRequired"));
+        router.push("/app/dashboard/ai");
+        return false;
+    };
+
+    const finalizeAIImportedResume = (
+        aiResume: unknown,
+        nameWithoutExt: string,
+        successMessage: string
+    ) => {
+        const resume = createResumeFromAIResult(aiResume, nameWithoutExt);
+        const resumeId = addResume(resume);
+        setActiveResume(resumeId);
+        setIsImportDialogOpen(false);
+        setIsTextImportDialogOpen(false);
+        setTextImportValue("");
+        toast.success(successMessage);
+        router.push(`/app/workbench/${resumeId}`);
+    };
+
+    const importResumeFromStructuredContent = async (
+        content: string,
+        fileName: string,
+        successMessage: string,
+        polishText = false
+    ) => {
+        if (!ensureQwenConfig()) {
+            return;
+        }
+
+        const response = await fetch("/api/resume-import", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                content,
+                apiKey: qwenApiKey,
+                model: qwenModelId,
+                locale,
+                polishText,
+            }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            const message = data?.details
+                ? `${data?.error || "Resume import failed"}\n${data.details}`
+                : data?.error || "Resume import failed";
+            throw new Error(message);
+        }
+
+        const aiResume = data?.resume
+            ? data.resume
+            : data?.choices?.[0]?.message?.content
+                ? extractJsonContent(data.choices[0].message.content)
+                : null;
+
+        if (!aiResume) {
+            throw new Error("Invalid AI response");
+        }
+
+        finalizeAIImportedResume(aiResume, fileName, successMessage);
+    };
+
     const extractImagesFromPdf = async (file: File) => {
         const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         const buffer = await file.arrayBuffer();
@@ -203,9 +277,7 @@ export const ResumeWorkbench = () => {
     };
 
     const importResumeFromPdf = async (file: File) => {
-        if (!qwenApiKey || !qwenModelId) {
-            toast.error(t("dashboard.resumes.importDialog.qwenConfigRequired"));
-            router.push("/app/dashboard/ai");
+        if (!ensureQwenConfig()) {
             return;
         }
 
@@ -246,12 +318,48 @@ export const ResumeWorkbench = () => {
         }
 
         const nameWithoutExt = file.name.replace(/\.[^.]+$/, "").trim();
-        const resume = createResumeFromAIResult(aiResume, nameWithoutExt);
-        const resumeId = addResume(resume);
-        setActiveResume(resumeId);
-        setIsImportDialogOpen(false);
-        toast.success(t("dashboard.resumes.importDialog.pdfSuccess"));
-        router.push(`/app/workbench/${resumeId}`);
+        finalizeAIImportedResume(
+            aiResume,
+            nameWithoutExt,
+            t("dashboard.resumes.importDialog.pdfSuccess")
+        );
+    };
+
+    const extractTextFromWord = async (file: File) => {
+        const mammoth = await import("mammoth/mammoth.browser");
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        return result.value.trim();
+    };
+
+    const importResumeFromWord = async (file: File) => {
+        const textContent = await extractTextFromWord(file);
+
+        if (!textContent) {
+            throw new Error(t("dashboard.resumes.importDialog.wordEmpty"));
+        }
+
+        const nameWithoutExt = file.name.replace(/\.[^.]+$/, "").trim();
+        await importResumeFromStructuredContent(
+            textContent,
+            nameWithoutExt,
+            t("dashboard.resumes.importDialog.wordSuccess"),
+            true
+        );
+    };
+
+    const importResumeFromText = async () => {
+        const content = textImportValue.trim();
+        if (!content) {
+            throw new Error(t("dashboard.resumes.importDialog.textEmpty"));
+        }
+
+        await importResumeFromStructuredContent(
+            content,
+            t("dashboard.resumes.untitled"),
+            t("dashboard.resumes.importDialog.textSuccess"),
+            autoPolishText
+        );
     };
 
     const handleJsonFileChange = async (
@@ -288,6 +396,61 @@ export const ResumeWorkbench = () => {
                 error instanceof Error && error.message
                     ? error.message
                     : t("dashboard.resumes.importDialog.pdfError");
+            toast.error(message);
+        } finally {
+            setIsImporting(false);
+        }
+    };
+
+    const handleWordFileChange = async (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file || isImporting) return;
+
+        try {
+            setIsImporting(true);
+            await importResumeFromWord(file);
+        } catch (error) {
+            console.error("Import Word error:", error);
+            const message =
+                error instanceof Error && error.message
+                    ? error.message
+                    : t("dashboard.resumes.importDialog.wordError");
+            toast.error(message);
+        } finally {
+            setIsImporting(false);
+        }
+    };
+
+    const handleOpenTextImport = () => {
+        if (isImporting) return;
+        setIsImportDialogOpen(false);
+        setIsTextImportDialogOpen(true);
+    };
+
+    const handleTextImportOpenChange = (open: boolean) => {
+        if (!open && isImporting) return;
+        setIsTextImportDialogOpen(open);
+        if (!open) {
+            setTextImportValue("");
+            setAutoPolishText(true);
+        }
+    };
+
+    const handleSubmitTextImport = async () => {
+        if (isImporting) return;
+
+        try {
+            setIsImporting(true);
+            await importResumeFromText();
+        } catch (error) {
+            console.error("Import text error:", error);
+            const message =
+                error instanceof Error && error.message
+                    ? error.message
+                    : t("dashboard.resumes.importDialog.textError");
             toast.error(message);
         } finally {
             setIsImporting(false);
@@ -457,8 +620,18 @@ export const ResumeWorkbench = () => {
                     onOpenChange={setIsImportDialogOpen}
                     jsonFileInputRef={jsonFileInputRef}
                     pdfFileInputRef={pdfFileInputRef}
+                    wordFileInputRef={wordFileInputRef}
                     onJsonFileChange={handleJsonFileChange}
                     onPdfFileChange={handlePdfFileChange}
+                    onWordFileChange={handleWordFileChange}
+                    textImportOpen={isTextImportDialogOpen}
+                    textImportValue={textImportValue}
+                    autoPolishText={autoPolishText}
+                    onTextImportOpenChange={handleTextImportOpenChange}
+                    onTextImportValueChange={setTextImportValue}
+                    onAutoPolishTextChange={setAutoPolishText}
+                    onOpenTextImport={handleOpenTextImport}
+                    onSubmitTextImport={handleSubmitTextImport}
                 />
             </motion.div>
         </ScrollArea>

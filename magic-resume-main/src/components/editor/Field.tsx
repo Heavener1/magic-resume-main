@@ -28,6 +28,7 @@ interface FieldProps {
   required?: boolean;
   className?: string;
   showPresentSwitch?: boolean;
+  aiSectionId?: string;
 }
 
 const Field = ({
@@ -39,6 +40,7 @@ const Field = ({
   required,
   className,
   showPresentSwitch,
+  aiSectionId,
 }: FieldProps) => {
   const [yearInput, setYearInput] = useState("");
   const [displayMonth, setDisplayMonth] = useState<Date>(new Date());
@@ -177,6 +179,15 @@ const Field = ({
             onPolish={() => {
               if (checkConfiguration()) {
                 setShowPolishDialog(true);
+              }
+            }}
+            onComment={() => {
+              if (checkConfiguration() && aiSectionId) {
+                document.dispatchEvent(
+                  new CustomEvent("open-resume-assistant", {
+                    detail: { sectionId: aiSectionId },
+                  })
+                );
               }
             }}
           />

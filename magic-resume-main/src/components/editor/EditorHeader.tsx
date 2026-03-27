@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "@/i18n/compat/client";
-import { AlertCircle, ShieldCheck, ShieldAlert } from "lucide-react";
+import { AlertCircle, MessageSquareText, ShieldCheck, ShieldAlert } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "@/lib/navigation";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { GrammarCheckDrawer } from "./grammar/GrammarCheckDrawer";
 import { getFileHandle, getConfig } from "@/utils/fileSystem";
+import ResumeAssistantDialog from "../shared/ai/ResumeAssistantDialog";
 
 interface EditorHeaderProps {
   isMobile?: boolean;
@@ -42,6 +43,7 @@ export function EditorHeader({ isMobile }: EditorHeaderProps) {
 
   const [backupConfigured, setBackupConfigured] = useState<boolean | null>(null);
   const [backupPath, setBackupPath] = useState<string>("");
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   useEffect(() => {
     const checkBackup = async () => {
@@ -133,6 +135,10 @@ export function EditorHeader({ isMobile }: EditorHeaderProps) {
         </div>
 
         <div className="flex items-center space-x-3">
+          <ResumeAssistantDialog
+            open={assistantOpen}
+            onOpenChange={setAssistantOpen}
+          />
           <GrammarCheckDrawer />
           {errors.length > 0 && (
              <div 
@@ -155,6 +161,14 @@ export function EditorHeader({ isMobile }: EditorHeaderProps) {
             placeholder="简历名称"
           />
 
+          <Button
+            variant="outline"
+            className="hidden md:inline-flex"
+            onClick={() => setAssistantOpen(true)}
+          >
+            <MessageSquareText className="w-4 h-4" />
+            {t("resumeAssistant.trigger")}
+          </Button>
           <ThemeToggle></ThemeToggle>
           <div className="md:flex items-center ">
             <PdfExport />
@@ -164,4 +178,3 @@ export function EditorHeader({ isMobile }: EditorHeaderProps) {
     </motion.header>
   );
 }
-

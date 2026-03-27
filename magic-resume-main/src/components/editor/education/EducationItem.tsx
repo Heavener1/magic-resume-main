@@ -91,6 +91,7 @@ const EducationEditor: React.FC<EducationEditorProps> = ({
           onChange={(value) => handleChange("description", value)}
           type="editor"
           placeholder={t("placeholders.description")}
+          aiSectionId="education"
         />
       </div>
     </div>

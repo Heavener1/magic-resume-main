@@ -36,7 +36,9 @@ export const Route = createFileRoute("/api/resume-import")({
             content?: string;
             images?: string[];
             locale?: string;
+            polishText?: boolean;
           };
+          const { polishText } = body as { polishText?: boolean };
 
           if (!apiKey || (!content && (!images || images.length === 0))) {
             return Response.json(
@@ -58,6 +60,10 @@ Output rules:
 2. If a field is uncertain, use an empty string or empty array.
 3. All text values should be written in ${language}.
 4. The description/details fields must be arrays of readable bullet-like sentences.
+5. Never invent facts that are not supported by the resume.
+6. ${content?.trim() && polishText
+                  ? `If the resume text is rough, fragmented, or colloquial, first internally rewrite it into a clearer and more professional resume narrative while preserving all facts, then extract JSON from that polished version.`
+                  : `Keep the original facts and normalize formatting without adding new claims.`}
 
 JSON schema:
 {

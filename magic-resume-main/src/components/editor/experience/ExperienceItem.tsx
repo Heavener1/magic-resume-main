@@ -65,6 +65,7 @@ const ProjectEditor: React.FC<ProjectEditorProps> = ({
           onChange={(value) => handleChange("details", value)}
           type="editor"
           placeholder={t("placeholders.details")}
+          aiSectionId="experience"
         />
       </div>
     </div>

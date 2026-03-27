@@ -128,10 +128,26 @@
         "jsonDescription": "导入已导出的简历配置文件（.json）",
         "pdfTitle": "导入 PDF",
         "pdfDescription": "使用千问自动识别 PDF 页面并生成结构化简历",
+        "wordTitle": "导入 Word",
+        "wordDescription": "导入 Word 简历（.doc、.docx），并用 AI 转成结构化简历",
+        "textTitle": "导入纯文本",
+        "textDescription": "把文本简历粘贴进来，可选择先用 AI 美化后再生成简历",
+        "textDialogTitle": "导入纯文本简历",
+        "textDialogDescription": "请在下方粘贴你的文本简历内容，可选择先用 AI 美化文本，再生成结构化简历。",
+        "textPlaceholder": "请粘贴你的文本简历，例如个人信息、工作经历、项目经历、教育背景和技能等...",
+        "autoPolishLabel": "先用 AI 美化文本",
+        "autoPolishDescription": "开启后，AI 会先把你粘贴的简历文本整理和美化，然后再根据美化后的内容生成简历。",
+        "textSubmit": "生成简历",
         "importing": "正在导入，请稍候...",
         "qwenConfigRequired": "请先在 AI 服务商设置页配置千问 API Key 和模型 ID",
         "pdfSuccess": "PDF 导入成功",
-        "pdfError": "PDF 导入失败，请检查 PDF 内容或千问配置"
+        "pdfError": "PDF 导入失败，请检查 PDF 内容或千问配置",
+        "wordSuccess": "Word 简历导入成功",
+        "wordError": "Word 导入失败，请检查文件内容或转成 .docx 后再试",
+        "wordEmpty": "这个 Word 文件没有提取到可用文本，请尝试更换文件或先转成 .docx",
+        "textSuccess": "文本简历导入成功",
+        "textError": "文本导入失败，请检查内容和 AI 配置",
+        "textEmpty": "请先输入简历文本"
       },
       "notice": {
         "title": "注意",
@@ -543,6 +559,7 @@
     "undo": "撤销",
     "redo": "重做",
     "aiPolish": "AI 润色",
+    "aiComment": "AI 点评",
     "paragraph": "正文",
     "heading1": "标题 1",
     "heading2": "标题 2",
@@ -646,11 +663,36 @@
       "title": "在线链接",
       "dragHint": "拖拽或点击上传图片",
       "sizeLimit": "图片大小不能超过2MB",
+      "selfieHint": "可以先上传平时的自拍，系统可以根据自拍生成证件照",
       "typeLimit": "请上传图片文件",
+      "error": "图片上传失败，请更换文件后重试",
       "urlPlaceholder": "输入图片链接",
       "invalidUrl": "图片链接无效或无法访问，请尝试使用其他图片链接",
       "timeout": "加载超时",
       "loadError": "图片加载失败"
+    },
+    "ai": {
+      "title": "AI 证件照",
+      "description": "基于当前人物照生成正式西装职业证件照，使用千问图像编辑能力。",
+      "beautyLabel": "美颜程度",
+      "natural": "自然",
+      "glamorous": "精修",
+      "customPromptLabel": "自定义提示词",
+      "customPromptPlaceholder": "例如：背景换成纯白、头发更整齐、保留黑框眼镜、微笑自然一些",
+      "quickPrompts": {
+        "whiteBackground": "背景换成纯白",
+        "tidyHair": "头发更整齐",
+        "keepBlackFrameGlasses": "保留黑框眼镜",
+        "naturalSmile": "微笑自然一些"
+      },
+      "generate": "生成正式证件照",
+      "generating": "生成中...",
+      "success": "证件照生成成功",
+      "error": {
+        "configRequired": "请先配置千问 API Key",
+        "noSource": "请先上传人物照片或填写图片链接",
+        "failed": "证件照生成失败"
+      }
     },
     "config": {
       "aspectRatio": "宽高比",
@@ -751,6 +793,35 @@
       "regenerate": "重新生成",
       "generating": "生成中...",
       "apply": "应用内容"
+    }
+  },
+  "resumeAssistant": {
+    "trigger": "AI 问答",
+    "title": "AI 简历顾问",
+    "description": "围绕当前简历做弹窗问答，支持整体评价、风险提醒和逐条修改建议。",
+    "moduleTitle": "分析模块",
+    "moduleHint": "AI 只会基于这里勾选的模块内容进行分析和回答。",
+    "moduleCount": "已选 {selected}/{total}",
+    "selectAll": "全选",
+    "clearAll": "取消全选",
+    "starterTitle": "快捷提问",
+    "resumeContext": "AI 会先读取你当前正在编辑的简历内容，再结合上下文回答。",
+    "emptyTitle": "先做一次简历体检",
+    "emptyDescription": "你可以直接让它评价整份简历，也可以继续追问经历亮点、措辞问题、面试风险等。",
+    "thinking": "正在分析当前简历...",
+    "inputPlaceholder": "输入你的问题，例如：这份简历最影响通过率的问题是什么？",
+    "inputPlaceholderDisabled": "请先至少选择一个模块",
+    "send": "发送",
+    "starters": {
+      "overall": "请结合我当前简历做一次完整体检，并按优先级给出修改建议。",
+      "experience": "请指出我工作经历里最弱的几条表述，并直接帮我改写。",
+      "hr": "如果你是招聘方，看到这份简历最容易犹豫的地方是什么？"
+    },
+    "error": {
+      "configRequired": "请先配置千问 API Key 和模型 ID",
+      "noResume": "当前没有可分析的简历",
+      "noModules": "请先选择至少一个简历模块",
+      "failed": "AI 简历问答失败"
     }
   },
   "templates": {

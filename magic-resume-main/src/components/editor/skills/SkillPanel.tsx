@@ -21,6 +21,7 @@ const SkillPanel = () => {
         value={skillContent}
         onChange={handleChange}
         type="editor"
+        aiSectionId="skills"
         placeholder="描述你的技能、专长等..."
       />
     </div>

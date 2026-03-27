@@ -127,10 +127,26 @@
         "jsonDescription": "Import an exported resume config file (.json)",
         "pdfTitle": "Import PDF",
         "pdfDescription": "Use Qwen to convert PDF pages into structured resume data",
+        "wordTitle": "Import Word",
+        "wordDescription": "Import a Word resume (.doc, .docx) and convert it into structured resume data with AI",
+        "textTitle": "Import Plain Text",
+        "textDescription": "Paste plain text resume content, then optionally let AI polish it before generating the resume",
+        "textDialogTitle": "Import Plain Text Resume",
+        "textDialogDescription": "Paste your plain text resume below. The system can optionally polish the wording before generating the structured resume.",
+        "textPlaceholder": "Paste your resume text here, such as profile, work experience, project experience, education, and skills...",
+        "autoPolishLabel": "Auto polish text with AI",
+        "autoPolishDescription": "When enabled, AI will first refine your pasted resume text and then generate the resume structure from the polished version.",
+        "textSubmit": "Generate Resume",
         "importing": "Importing, please wait...",
         "qwenConfigRequired": "Please configure Qwen API Key and Model ID in AI settings first",
         "pdfSuccess": "PDF imported successfully",
-        "pdfError": "PDF import failed. Please check PDF content or Qwen configuration"
+        "pdfError": "PDF import failed. Please check PDF content or Qwen configuration",
+        "wordSuccess": "Word resume imported successfully",
+        "wordError": "Word import failed. Please check the file content or convert it to .docx and try again",
+        "wordEmpty": "No readable text was found in this Word file. Please try another file or convert it to .docx first",
+        "textSuccess": "Text resume imported successfully",
+        "textError": "Text import failed. Please check the content and AI configuration",
+        "textEmpty": "Please enter your resume text first"
       },
       "notice": {
         "title": "Attention",
@@ -587,6 +603,7 @@
     "undo": "Undo",
     "redo": "Redo",
     "aiPolish": "AI Polish",
+    "aiComment": "AI Review",
     "paragraph": "Paragraph",
     "heading1": "Heading 1",
     "heading2": "Heading 2",
@@ -708,6 +725,35 @@
       "apply": "Apply Content"
     }
   },
+  "resumeAssistant": {
+    "trigger": "AI Assistant",
+    "title": "AI Resume Assistant",
+    "description": "Ask questions about the current resume, get a full evaluation, and receive concrete revision advice.",
+    "moduleTitle": "Target modules",
+    "moduleHint": "The assistant will answer only based on the modules selected here.",
+    "moduleCount": "{selected}/{total} selected",
+    "selectAll": "Select all",
+    "clearAll": "Clear all",
+    "starterTitle": "Quick prompts",
+    "resumeContext": "The assistant always reads the current resume content in the editor before answering.",
+    "emptyTitle": "Start with a resume review",
+    "emptyDescription": "You can ask for an overall diagnosis, weak points, rewrite suggestions, or interview-oriented feedback.",
+    "thinking": "Analyzing your resume...",
+    "inputPlaceholder": "Ask about this resume, for example: Which section is the weakest and how should I rewrite it?",
+    "inputPlaceholderDisabled": "Select at least one module first",
+    "send": "Send",
+    "starters": {
+      "overall": "Please review my current resume and give me prioritized revision suggestions.",
+      "experience": "Which work experience bullet points are too weak? Please rewrite them for me.",
+      "hr": "If you were an HR reviewer, what would make you hesitate about this resume?"
+    },
+    "error": {
+      "configRequired": "Please configure Qwen API Key and model ID first",
+      "noResume": "No active resume found",
+      "noModules": "Select at least one resume module first",
+      "failed": "Resume assistant failed"
+    }
+  },
   "photoConfig": {
     "title": "Photo Settings",
     "description": "Customize your resume photo",
@@ -715,11 +761,36 @@
       "title": "Online Link",
       "dragHint": "Drag and drop or click to upload image",
       "sizeLimit": "Image size must not exceed 2MB",
+      "selfieHint": "You can upload a casual selfie first, and the system can turn it into a professional headshot.",
       "typeLimit": "Please upload an image file",
+      "error": "Image upload failed, please try another file",
       "urlPlaceholder": "Enter image link",
       "invalidUrl": "Invalid image URL or inaccessible, please try another image link",
       "timeout": "Loading timeout",
       "loadError": "Failed to load image"
+    },
+    "ai": {
+      "title": "AI Headshot",
+      "description": "Generate a formal suit photo from the current portrait using Qwen image editing.",
+      "beautyLabel": "Beauty retouch level",
+      "natural": "Natural",
+      "glamorous": "Refined",
+      "customPromptLabel": "Custom prompt",
+      "customPromptPlaceholder": "For example: use a pure white background, keep black-frame glasses, tidy the hair, and make the smile more natural",
+      "quickPrompts": {
+        "whiteBackground": "change the background to pure white",
+        "tidyHair": "make the hair look tidier",
+        "keepBlackFrameGlasses": "keep the black-frame glasses",
+        "naturalSmile": "make the smile look more natural"
+      },
+      "generate": "Generate professional headshot",
+      "generating": "Generating...",
+      "success": "Professional headshot generated",
+      "error": {
+        "configRequired": "Please configure Qwen API Key first",
+        "noSource": "Upload a portrait or provide an image URL first",
+        "failed": "Headshot generation failed"
+      }
     },
     "config": {
       "aspectRatio": "Aspect Ratio",
